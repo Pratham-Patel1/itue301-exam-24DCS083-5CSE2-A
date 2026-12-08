@@ -4,12 +4,13 @@ import dns from 'node:dns'
 import express from 'express'
 import cors from 'cors'
 import mongoose from 'mongoose'
+import './listeners/notificationListener.js'
 import api from './routes/api.js'
 import requestLogger from './middleware/requestLogger.js'
 import { notFound, errorHandler } from './middleware/errors.js'
 const app = express()
 app.use(requestLogger)
-app.use(cors())
+app.use(cors({ exposedHeaders: ['X-Cache'] }))
 app.use(express.json())
 app.get('/health', (req, res) => res.json({ success: true, message: 'SwiftParcel API is healthy.' }))
 app.use('/api/v1', api)
