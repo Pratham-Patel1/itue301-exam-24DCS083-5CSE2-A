@@ -9,9 +9,8 @@ function readSession() {
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(readSession)
-  // Task 1 uses a local demo sign-in. Task 2 will connect this to the JWT API.
-  function login({ name, email, role = 'customer' }) {
-    const next = { customer: { name: name || email.split('@')[0], email }, role, token: `demo-${Date.now()}` }
+  function login({ customer, token }) {
+    const next = { customer, role: customer.role, token }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
     setSession(next)
   }

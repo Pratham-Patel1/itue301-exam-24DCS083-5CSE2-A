@@ -1,0 +1,13 @@
+import { useState } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../state/AuthContext.jsx'
+import { apiRequest } from '../lib/api.js'
+
+export default function LoginPage() {
+  const { token, login } = useAuth(); const navigate = useNavigate(); const location = useLocation()
+  const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [error, setError] = useState(''); const [loading, setLoading] = useState(false)
+  if (token) return <Navigate to={role === 'agent' ? '/agent' : '/book'} replace />
+  async function submit(event) { event.preventDefault(); setError(''); setLoading(true); try { const data = await apiRequest('/api/v1/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }); login(data); navigate(location.state?.from?.pathname || (data.customer.role === 'agent' ? '/agent' : '/book'), { replace: true }) } catch (err) { setError(err.message) } finally { setLoading(false) } }
+  return <section className="auth-layout"><div className="welcome"><span className="eyebrow">COURIER BOOKING & TRACKING</span><h1>Your parcel, on its way.</h1><p>Book a delivery and follow every step of its journey with SwiftParcel.</p><div className="welcome-stat"><span>01</span> Book a parcel <span>02</span> Track its journey</div></div>
+    <form className="panel login-panel" onSubmit={submit}><span className="eyebrow">WELCOME BACK</span><h2>Sign in to SwiftParcel</h2><p className="muted">Use your SwiftParcel account to continue.</p>{error && <div className="notice notice-error" role="alert">{error}</div>}<label>Email address<input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" /></label><label>Password<input type="password" required minLength="8" value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" /></label><button className="button button-primary full-width" disabled={loading}>{loading ? 'Signing in…' : 'Continue'}</button><small className="muted">New customer? Account registration will be available in the next step.</small></form></section>
+}
